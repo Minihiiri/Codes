@@ -1,0 +1,106 @@
+import math
+import turtle
+
+thousand = 10000
+
+# -----------------------------------variables and values-----------------------------------
+
+
+L = 250                 # Lenght of the bar (in mm) Total lenght is 500mm
+a = 150                 # Lenght of the section 2
+q = 10000               # Newtons per mm
+
+F = a*q  * thousand     # Voiman määrä (Newtons)
+
+#----------------------------------- Cylinder material and size properties-----------------------------------
+
+D1 = 15                 # Diameter of profile 1
+D2 = 15                 # Diameter for profile 2
+E = 210 * 10**9         # GPa
+
+#calculations donebeforehand---------
+I1x= D1**4*math.pi/64   # mm^4 of section 1
+I2x= (D2**4*math.pi/64) # mm^4 of section 2
+EI = 24 * E * I1x       # in the book it is the 24*E*I, makes the "v0" -calculation clearer
+qa = q*a**4             # Same idea as above
+
+
+x = 0                   # Position in x direction # x = 0 is the starting position
+
+alphaA = ((q*a**2*L)/(12*E*I1x))*(180/math.pi) #angle test
+print(alphaA)
+
+#-----------------------------------Turtle definitions: ----------------------
+Turlte1 = turtle.Turtle()
+
+turltle2 = turtle.Turtle()
+turltle2.color("green")     #Derivate turtle
+
+#-----------------------------------functions:---------------------------------
+
+
+
+def Section_L(x):
+    v = (q*a**2*L**2)/(12*E*I1x)*((x/L)-(x/L)**3)
+    Turlte1.goto(x,v)
+    return v
+
+
+def Section_a(x):
+    v0 = ((qa / EI) * ((4*x*L / a**2) + 6*(x / a) ** 2 - 4*(x/a)**3+(x/a)**4))*-1   #The "*-1" changes the direction
+    Turlte1.goto(x, v0)
+    return v0
+
+
+def derivate(x):
+
+    if x == L:
+        y0 = Section_L(x)
+        y1 = Section_a(x+1)
+        y2 = Section_a(x+2)
+    elif x < L:
+        y0 = Section_L(x)
+        y1 = Section_L(x+1)
+        y2 = Section_L(x+2)
+    elif x > L:
+        y0 = Section_a(x)
+        y1 = Section_a(x + 1)
+        y2 = Section_a(x+2)
+    try:
+
+        D_Ycor  =    y1-y0
+        D_Ycor2 =    y2-y1
+        print(math.atan((D_Ycor2-D_Ycor))*180/math.pi,"Derivate angle degrees")
+        print((D_Ycor/D_Ycor2), "Derivate slope diffence between point x = +1 and when x = +2")
+        turltle2.goto(x,D_Ycor)
+
+    except:
+        pass
+
+
+#-----------------------------------operation------------------------------------
+
+
+#-----------#first section, when 0< x <L
+print("while 0 < x < L")
+while x < L:
+    Section_L(x)
+    x += 1
+    derivate(x)
+    print(Turlte1.position())
+    print()
+
+#-----------#Second section, when L< x <L+a
+print("while L < x < L+a")
+while x >= L:
+    Section_a(x)
+
+    x += 1
+    derivate(x)
+    print(Turlte1.position())
+    print()
+    if x > L+a:
+        break
+
+
+turtle.exitonclick()
